@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Northern Lights Camper Club</title>
+    <link rel="icon" href="favicon.ico" type="image/x-icon" />
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+      }
+
+      body {
+        background: linear-gradient(45deg, #003366, #004d40, #00e676, #76ff03);
+      }
+
+      .nlcc {
+        position: absolute;
+        width: 100px;
+        height: 100px;
+        background-image: url("logo.jpg");
+        background-size: cover;
+        border-radius: 50%;
+        transition: transform 0.3s ease-out, opacity 0.3s ease-out;
+      }
+
+      .highlight {
+        border: 5px solid yellow;
+        box-shadow: 0 0 10px yellow;
+      }
+
+      .nlcc:hover,
+      .nlcc:active {
+        opacity: 0;
+        transform: scale(0.5);
+      }
+
+      .email-container {
+        position: absolute;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-family: Arial, sans-serif;
+        font-size: 16px;
+        color: #fff;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.6);
+      }
+
+      .email-container a {
+        color: #fffd00;
+        text-decoration: none;
+      }
+
+      .email-container a:hover {
+        text-decoration: underline;
+      }
+
+      .counter {
+        position: absolute;
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-family: Arial, sans-serif;
+        font-size: 18px;
+        color: #fff;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.6);
+      }
+
+      .background-text {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        width: 100%;
+        font-family: Arial, sans-serif;
+        font-weight: bold;
+        color: white;
+        text-shadow: 3px 3px 8px rgba(0, 0, 0, 0.7);
+        z-index: 100; /* Поверх всего */
+        pointer-events: none; /* Чтобы текст не мешал кликам */
+      }
+
+      .background-text h1 {
+        font-size: 36px;
+        margin: 10px 0;
+      }
+
+      .background-text h2 {
+        font-size: 24px;
+        margin: 10px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="nlcc-container"></div>
+    <div class="counter">Popped: <span id="click-count">0</span></div>
+    <div class="email-container">
+      <p style="text-align: center">
+        <a
+          href="https://www.facebook.com/profile.php?id=61581608345484"
+          target="_blank"
+          style="margin: 0 10px"
+        >
+          <img
+            src="https://upload.wikimedia.org/wikipedia/commons/1/1b/Facebook_icon.svg"
+            alt="Facebook"
+            width="40"
+            height="40"
+          />
+        </a>
+        <a
+          href="https://www.instagram.com/northernlightscaravan?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw=="
+          target="_blank"
+          style="margin: 0 10px"
+        >
+          <img
+            src="https://upload.wikimedia.org/wikipedia/commons/a/a5/Instagram_icon.png"
+            alt="Instagram"
+            width="40"
+            height="40"
+          />
+        </a>
+      </p>
+    </div>
+    <div class="background-text">
+      <h1>Northern Lights Camper Club</h1>
+      <h2>Мы — команда молодых и энергичных караванеров из Финляндии</h2>
+    </div>
+
+    <script>
+      const nlccContainer = document.getElementById("nlcc-container");
+      const clickCountSpan = document.getElementById("click-count");
+
+      let clickCount = 0;
+      let waitingForPair = false;
+      let pair = [];
+
+      const backgrounds = [
+        "linear-gradient(75deg, #001d3d, #003566, #0096c7, #80ffdb, #c77dff)",
+        "linear-gradient(120deg, #2e003e, #4a148c, #00bcd4, #00e676, #ff80ab)",
+        "linear-gradient(90deg, #001f3f, #004d40, #00bfa5, #64ffda, #b388ff)",
+        "linear-gradient(60deg, #0d47a1, #1a237e, #4a148c, #e040fb, #00e5ff)",
+      ];
+      let backgroundIndex = 0;
+
+      function createnlcc() {
+        const nlcc = document.createElement("div");
+        nlcc.classList.add("nlcc");
+
+        nlcc.style.left = `${Math.random() * window.innerWidth}px`;
+        nlcc.style.top = `${Math.random() * window.innerHeight}px`;
+
+        // Если нужно создать пару
+        if (waitingForPair) {
+          waitingForPair = false;
+          pair.push(nlcc);
+          nlcc.classList.add("highlight");
+        } else {
+          pair.push(nlcc);
+          setTimeout(() => {
+            if (pair.length === 2) {
+              pair[0].classList.add("highlight");
+              pair[1].classList.add("highlight");
+              waitingForPair = true;
+            }
+          }, Math.random() * 3000 + 2000); // Случайное время появления пары
+        }
+
+        nlcc.addEventListener("mouseenter", () => disappearnlcc(nlcc));
+        nlcc.addEventListener("touchstart", () => disappearnlcc(nlcc));
+
+        nlccContainer.appendChild(nlcc);
+
+        setTimeout(() => {
+          nlcc.remove();
+          pair = []; // Очистить пару
+        }, 25000);
+
+        animatenlcc(nlcc);
+      }
+
+      function disappearnlcc(nlcc) {
+        nlcc.style.opacity = "0";
+        nlcc.style.transform = "scale(0.5)";
+        setTimeout(() => nlcc.remove(), 300);
+
+        clickCount++;
+        clickCountSpan.textContent = clickCount;
+
+        // Проверяем, исчезли ли обе  из пары
+        if (pair.length === 2) {
+          if (pair[0].style.opacity === "0" && pair[1].style.opacity === "0") {
+            pair = [];
+          }
+        }
+
+        // Меняем фон каждые 50 лопнувших
+        if (clickCount % 50 === 0) {
+          document.body.style.background = backgrounds[backgroundIndex];
+          backgroundIndex = (backgroundIndex + 1) % backgrounds.length;
+        }
+      }
+
+      function animatenlcc(nlcc) {
+        const speedX = (Math.random() - 0.5) * 3;
+        const speedY = (Math.random() - 0.5) * 3;
+
+        let x = parseFloat(nlcc.style.left);
+        let y = parseFloat(nlcc.style.top);
+
+        function bounce() {
+          x += speedX;
+          y += speedY;
+
+          if (x < 0 || x > window.innerWidth - 100) {
+            nlcc.style.left = `${x < 0 ? 0 : window.innerWidth - 100}px`;
+          } else {
+            nlcc.style.left = `${x}px`;
+          }
+
+          if (y < 0 || y > window.innerHeight - 100) {
+            nlcc.style.top = `${y < 0 ? 0 : window.innerHeight - 100}px`;
+          } else {
+            nlcc.style.top = `${y}px`;
+          }
+
+          requestAnimationFrame(bounce);
+        }
+
+        bounce();
+      }
+
+      setInterval(createnlcc, 1000);
+    </script>
+  </body>
+</html>
